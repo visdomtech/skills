@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go Schema Drift Checker"
+  short_description: "Set up schemachecker drift detection for Go projects."
+  default_prompt: "Set up schemachecker schema drift detection for this Go project."

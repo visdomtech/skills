@@ -1,0 +1,17 @@
+# Merge this block under the top-level `tasks:` key of Taskfile.yml.
+# Requires: atlas CLI, go-task, schemachecker binary in $(go env GOPATH)/bin.
+
+  atlas:hash:
+    desc: re-generate the hashsum for atlas migration files, use this when there are migration file changes, either new or updated
+    cmds:
+      - atlas migrate hash --env local
+
+  atlas:validate:
+    desc: validate the atlas migration files
+    cmds:
+      - atlas migrate validate --env local
+
+  schemachecker:check:
+    desc: Check for drift between schema/ directory (source of truth) and migrations/
+    cmds:
+      - '"$(go env GOPATH)/bin/schemachecker" check ./schema/index.txt migrations'

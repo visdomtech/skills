@@ -1,0 +1,4 @@
+interface:
+  display_name: "AGENTS.md Generator"
+  short_description: "Generates/updates AGENTS.md in repo roots and submodules"
+  default_prompt: "Generate or update AGENTS.md files for this repository following existing project structure and rules"

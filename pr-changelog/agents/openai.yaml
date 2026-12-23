@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Changelog"
+  short_description: "Visual changelog (new/updated/removed) for PR or commits"
+  default_prompt: "/pr-changelog 74"

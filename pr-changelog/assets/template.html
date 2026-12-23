@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><!-- TITLE --></title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --new: #16a34a; --new-bg: #f0fdf4; --new-border: #bbf7d0;
+    --upd: #d97706; --upd-bg: #fffbeb; --upd-border: #fde68a;
+    --rem: #dc2626; --rem-bg: #fef2f2; --rem-border: #fecaca;
+    --bg: #fafafa; --card: #fff; --text: #1e293b; --muted: #64748b;
+    --border: #e2e8f0; --radius: 8px; --star: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.25rem; font-weight: 600; margin: 2rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 0.5rem; }
+  h3 { font-size: 0.8rem; font-weight: 600; margin: 1.5rem 0 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .header { margin-bottom: 2rem; }
+  .stats { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.75rem; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 1rem; font-size: 0.85rem; }
+  .stat strong { font-weight: 600; }
+  .stat.add { border-left: 3px solid var(--new); }
+  .stat.del { border-left: 3px solid var(--rem); }
+  a { color: #2563eb; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .stars { color: var(--star); font-size: 0.85rem; letter-spacing: 1px; white-space: nowrap; }
+  .diagram-section { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin: 1.5rem 0; overflow-x: auto; }
+  .diagram-section .mermaid { display: flex; justify-content: center; }
+  .diagram-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 768px) { .diagram-row { grid-template-columns: 1fr; } }
+
+  /* Summary table (inside tabs) */
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-bottom: 1.5rem; }
+  .summary-table th { background: #f8fafc; text-align: left; padding: 0.45rem 0.6rem; border-bottom: 2px solid var(--border); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .summary-table td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .summary-table tr:hover td { background: #f8fafc; }
+  .summary-table .col-stars { width: 90px; text-align: center; }
+  .summary-table .col-title { font-weight: 500; white-space: nowrap; }
+  .summary-table .col-badge { width: 90px; }
+  .summary-table .col-desc { color: var(--muted); }
+  .tab-new .summary-table th { border-bottom-color: var(--new-border); }
+  .tab-updated .summary-table th { border-bottom-color: var(--upd-border); }
+  .tab-removed .summary-table th { border-bottom-color: var(--rem-border); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin: 2.5rem 0 0; }
+  .tab-btn { padding: 0.7rem 1.5rem; border: none; background: none; font-size: 0.95rem; font-weight: 600; cursor: pointer; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.15s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active-new { color: var(--new); border-bottom-color: var(--new); }
+  .tab-btn.active-updated { color: var(--upd); border-bottom-color: var(--upd); }
+  .tab-btn.active-removed { color: var(--rem); border-bottom-color: var(--rem); }
+  .tab-btn .count { font-size: 0.75rem; background: #f1f5f9; padding: 0.1rem 0.45rem; border-radius: 999px; margin-left: 0.35rem; font-weight: 500; }
+  .tab-btn.active-new .count { background: var(--new-bg); color: var(--new); }
+  .tab-btn.active-updated .count { background: var(--upd-bg); color: var(--upd); }
+  .tab-btn.active-removed .count { background: var(--rem-bg); color: var(--rem); }
+  .tab-panel { display: none; padding: 1.5rem 0; }
+  .tab-panel.active { display: block; }
+
+  /* Cards */
+  .card-grid { display: grid; gap: 0.75rem; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; transition: box-shadow 0.15s; }
+  .card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card-title { font-weight: 600; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .card-desc { margin-top: 0.35rem; font-size: 0.88rem; color: var(--muted); }
+  .card-source { margin-top: 0.35rem; font-size: 0.78rem; font-family: 'SF Mono','Fira Code',monospace; color: #94a3b8; }
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 500; padding: 0.15rem 0.5rem; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .badge-migration { background: #dbeafe; color: #1d4ed8; }
+  .badge-handler { background: #fae8ff; color: #a21caf; }
+  .badge-model { background: #e0f2fe; color: #0369a1; }
+  .badge-frontend { background: #fef3c7; color: #b45309; }
+  .badge-schema { background: #d1fae5; color: #047857; }
+  .badge-config { background: #f1f5f9; color: #475569; }
+  .badge-auth { background: #fce7f3; color: #be185d; }
+  .badge-session { background: #ede9fe; color: #6d28d9; }
+  .badge-invitation { background: #fff7ed; color: #c2410c; }
+  .badge-ci { background: #f0fdf4; color: #15803d; }
+  .tab-new .card { border-left: 3px solid var(--new); }
+  .tab-updated .card { border-left: 3px solid var(--upd); }
+  .tab-removed .card { border-left: 3px solid var(--rem); }
+
+  /* Compatibility table */
+  .compat-table { width: 100%; border-collapse: collapse; margin: 0 0 1.5rem; font-size: 0.85rem; }
+  .compat-table th { background: #f8fafc; text-align: left; padding: 0.6rem 0.75rem; border: 1px solid var(--border); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+  .compat-table td { padding: 0.6rem 0.75rem; border: 1px solid var(--border); vertical-align: top; }
+  .compat-table tr:hover td { background: #f8fafc; }
+  .compat-table code { background: #f1f5f9; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.82rem; }
+  .arch-summary { margin-top: 0.75rem; font-size: 0.95rem; color: var(--text); }
+  .risk-section { background: var(--rem-bg); border: 1px solid var(--rem-border); border-left: 4px solid var(--rem); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin: 1.5rem 0; }
+  .risk-section h2 { margin: 0 0 0.75rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--rem-border); color: var(--rem); font-size: 1.1rem; }
+  .risk-item { background: var(--card); border: 1px solid var(--rem-border); border-radius: var(--radius); padding: 0.85rem 1rem; margin-top: 0.75rem; }
+  .risk-item-title { font-weight: 600; font-size: 0.92rem; color: var(--rem); }
+  .risk-item-path { margin-top: 0.25rem; font-size: 0.78rem; font-family: 'SF Mono','Fira Code',monospace; color: var(--muted); }
+  .risk-item-detail { margin-top: 0.35rem; font-size: 0.88rem; color: var(--text); }
+  .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1><!-- PR_TITLE --></h1>
+  <p style="color:var(--muted);font-size:0.9rem"><!-- PR_LINK --></p>
+  <p class="arch-summary"><!-- ARCH_SUMMARY --></p>
+  <div class="stats"><!-- STATS_BADGES --></div>
+</div>
+
+<!-- CRITICAL RISKS (when high risks exist on critical code paths) -->
+<!-- CRITICAL_RISKS_SECTION -->
+
+<!-- DIAGRAMS (before tabs) -->
+<!-- DIAGRAM_SECTIONS -->
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab-btn active-new" onclick="switchTab('new')" id="btn-new">🟢 New <span class="count"><!-- N --></span></button>
+  <button class="tab-btn" onclick="switchTab('updated')" id="btn-updated">🟡 Updated <span class="count"><!-- U --></span></button>
+  <button class="tab-btn" onclick="switchTab('removed')" id="btn-removed">🔴 Removed <span class="count"><!-- R --></span></button>
+</div>
+
+<!-- TAB: NEW -->
+<div class="tab-panel active tab-new" id="tab-new">
+  <!-- Summary table first -->
+  <table class="summary-table">
+    <thead><tr><th class="col-stars">Rating</th><th class="col-title">Item</th><th class="col-badge">Type</th><th class="col-desc">Description</th></tr></thead>
+    <tbody><!-- SUMMARY_ROWS sorted by significance desc --></tbody>
+  </table>
+  <!-- Detail cards -->
+  <div class="card-grid"><!-- CARDS sorted by significance desc --></div>
+</div>
+
+<!-- TAB: UPDATED -->
+<div class="tab-panel tab-updated" id="tab-updated">
+  <!-- Summary table first -->
+  <table class="summary-table">
+    <thead><tr><th class="col-stars">Rating</th><th class="col-title">Item</th><th class="col-badge">Type</th><th class="col-desc">Description</th></tr></thead>
+    <tbody><!-- SUMMARY_ROWS --></tbody>
+  </table>
+  <!-- Compatibility table for breaking changes -->
+  <!-- <h3>Behaviour Changes</h3>
+  <table class="compat-table">...</table> -->
+  <!-- Detail cards -->
+  <div class="card-grid"><!-- CARDS --></div>
+</div>
+
+<!-- TAB: REMOVED -->
+<div class="tab-panel tab-removed" id="tab-removed">
+  <table class="summary-table">
+    <thead><tr><th class="col-stars">Rating</th><th class="col-title">Item</th><th class="col-badge">Type</th><th class="col-desc">Description</th></tr></thead>
+    <tbody><!-- SUMMARY_ROWS --></tbody>
+  </table>
+  <div class="card-grid"><!-- CARDS --></div>
+</div>
+
+<div class="footer">Generated by <code>/pr-changelog</code> · <!-- TIMESTAMP --></div>
+<script>
+mermaid.initialize({startOnLoad:true,theme:'default'});
+function switchTab(n){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>{b.className='tab-btn'});document.getElementById('tab-'+n).classList.add('active');document.getElementById('btn-'+n).classList.add('active-'+n)}
+</script>
+</body>
+</html>

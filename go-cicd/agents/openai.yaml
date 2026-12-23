@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go CI/CD"
+  short_description: "Taskfile and GitHub Actions CI/CD scaffolding for Go projects"
+  default_prompt: "Use $go-cicd to set up a Taskfile.yml and GitHub Actions CI/CD workflows for this Go project."

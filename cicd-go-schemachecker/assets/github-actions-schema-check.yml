@@ -1,0 +1,21 @@
+# Steps to add to .github/workflows/ci.yml, placed BEFORE build/test steps so
+# drift fails fast. Requires a runner with Docker (ubuntu-latest works).
+# Pin SCHEMACHECKER_VERSION and keep it in sync with the local install docs.
+
+    - name: Install PostgreSQL 17 Client
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y postgresql-common
+        yes | sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+        sudo apt-get install -y postgresql-client-17
+        pg_dump --version
+
+    - name: Install schemachecker
+      run: |
+        mkdir -p "$(go env GOPATH)/bin"
+        curl -fL -o "$(go env GOPATH)/bin/schemachecker" \
+          https://github.com/visdomtech/schemachecker-go/releases/download/v1.0.1/schemachecker-linux-amd64
+        chmod +x "$(go env GOPATH)/bin/schemachecker"
+
+    - name: Schema drift check
+      run: task schemachecker:check
